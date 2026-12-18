@@ -352,6 +352,9 @@
             </goals>
           </execution>
         </executions>
+        <configuration>
+          <skipNotDeployed>false</skipNotDeployed>
+        </configuration>
       </plugin>
 
     </plugins>
