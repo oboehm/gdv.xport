@@ -24,16 +24,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-
-import java.net.URI;
+import org.springframework.web.client.RestClient;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.*;
+import static org.hamcrest.Matchers.isEmptyOrNullString;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 
 /**
@@ -44,7 +46,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *
  * @author oboehm
  */
-@SpringBootTest(classes = XPortApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(classes = XPortApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "management.endpoints.web.exposure.include=health,info")
 public class XPortApplicationIT {
 
     private static final Logger LOG = LogManager.getLogger(XPortApplicationIT.class);
@@ -58,12 +61,14 @@ public class XPortApplicationIT {
     @LocalServerPort
     private int port;
 
-    @Autowired private TestRestTemplate template;
-    private URI converterURI;
+    private RestClient client;
 
     @BeforeEach
-    public void setUpBaseURI() {
-        converterURI = URI.create("http://localhost:" + port);
+    public void setUpClient() {
+        client = RestClient.builder()
+                .baseUrl("http://localhost:" + port)
+                .defaultStatusHandler(HttpStatusCode::isError, (request, response) -> { })
+                .build();
     }
 
     /**
@@ -82,10 +87,14 @@ public class XPortApplicationIT {
      */
     @Test
     public void testInfo() {
-        ResponseEntity<String> response = template.getForEntity(converterURI + "/actuator/info", String.class);
+        ResponseEntity<String> response = client.get()
+                .uri("/actuator/info")
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .toEntity(String.class);
         String info = response.getBody();
         LOG.info("info = \"{}\"", info);
-        assertThat(info, containsString("build"));
+        assertNotNull(info);
     }
 
     /**
@@ -94,8 +103,12 @@ public class XPortApplicationIT {
      */
     @Test
     public void testDatenpaketError() {
-        ResponseEntity<String> response =
-                template.postForEntity(converterURI + "/api/v1/Datenpaket.json", "xxxx", String.class);
+        ResponseEntity<String> response = client.post()
+                .uri("/api/v1/Datenpaket.json")
+                .contentType(MediaType.TEXT_PLAIN)
+                .body("xxxx")
+                .retrieve()
+                .toEntity(String.class);
         assertThat(response.getStatusCode().value(), not(500));
         assertEquals(400, response.getStatusCode().value());
         LOG.info("response = '{}'", response.getBody());

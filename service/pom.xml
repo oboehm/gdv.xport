@@ -115,11 +115,6 @@
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
     </dependency>
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-resttestclient</artifactId>
-        <scope>test</scope>
-    </dependency>
 
     <!-- others -->
     <dependency>
@@ -190,6 +185,7 @@
         <artifactId>maven-compiler-plugin</artifactId>
         <configuration>
 					<release>${java.version}</release>
+					<parameters>true</parameters>
         </configuration>
       </plugin>
 

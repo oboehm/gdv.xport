@@ -277,7 +277,7 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-failsafe-plugin</artifactId>
         <configuration>
-          <argLine>-XX:MaxMetaspaceSize=64m</argLine>
+          <argLine>-XX:MaxMetaspaceSize=256m</argLine>
           <!-- disable parallel execution so that JaCoCo listener can properly work -->
           <parallel>none</parallel>
           <forkCount>1</forkCount>
