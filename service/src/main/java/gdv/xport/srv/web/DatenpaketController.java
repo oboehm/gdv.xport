@@ -20,6 +20,7 @@ package gdv.xport.srv.web;
 import gdv.xport.Datenpaket;
 import gdv.xport.srv.config.AppConfig;
 import gdv.xport.srv.service.DatenpaketService;
+import gdv.xport.util.UriPolicy;
 import gdv.xport.util.URLReader;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -193,7 +194,7 @@ public final class DatenpaketController {
     private static String readFrom(URI uri) throws IOException {
         LogWatch watch = new LogWatch();
         LOG.info("Reading Datenpakete from {}...", uri);
-        URLReader urlReader = new URLReader(uri.toURL());
+        URLReader urlReader = new URLReader(uri, UriPolicy.PUBLIC_HTTP);
         String content = urlReader.read();
         LOG.info("Reading Datenpakete from {} finished after {} with {} bytes.", uri, watch, content.length());
         return content;

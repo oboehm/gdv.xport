@@ -28,6 +28,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.io.IOException;
 import java.io.StringWriter;
@@ -41,9 +43,6 @@ import static org.hamcrest.core.IsEqual.equalTo;
 import static org.hamcrest.core.IsNot.not;
 import static org.hamcrest.core.StringContains.containsString;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-
-
-;
 
 /**
  * Integrationstests fuer den {@link DatenpaketController}.
@@ -173,6 +172,34 @@ public final class DatenpaketControllerIT extends AbstractControllerIT {
         assertNotNull(response);
         assertThat(response.toLowerCase(), containsString("bad"));
         assertThat(response, not(containsString("500")));
+    }
+
+    /**
+     * Lokale Dateien duerfen ueber die Web-API nicht gelesen werden.
+     *
+     * @throws Exception im Fehlerfall
+     */
+    @Test
+    public void testRejectFileUri() throws Exception {
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/Datenpaket")
+                        .param("uri", "file:///etc/passwd"))
+                .andReturn();
+        assertThat(result.getResponse().getStatus(), Matchers.is(HttpStatus.BAD_REQUEST.value()));
+        assertThat(result.getResponse().getContentAsString(), not(containsString("root:")));
+    }
+
+    /**
+     * Adressen im lokalen Netz duerfen ueber die Web-API nicht erreichbar sein
+     * (Schutz vor SSRF).
+     *
+     * @throws Exception im Fehlerfall
+     */
+    @Test
+    public void testRejectPrivateAddress() throws Exception {
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/Datenpaket")
+                        .param("uri", "http://127.0.0.1:2517/"))
+                .andReturn();
+        assertThat(result.getResponse().getStatus(), Matchers.is(HttpStatus.BAD_REQUEST.value()));
     }
 
     /**

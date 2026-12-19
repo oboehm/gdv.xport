@@ -22,7 +22,6 @@ import gdv.xport.Datenpaket;
 import gdv.xport.srv.web.ErrorModel;
 import gdv.xport.util.*;
 import net.sf.oval.ConstraintViolation;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.context.annotation.Description;
@@ -81,7 +80,7 @@ public final class DefaultDatenpaketService implements DatenpaketService {
             datenpaket.importFrom(text);
             return validate(datenpaket);
         } catch (IOException ioe) {
-            LOG.warn("Cannot validate '{}':", StringUtils.abbreviate(text, 18), ioe);
+            LOG.warn("Cannot validate the given input:", ioe);
             return ErrorModel.asModelList(ioe);
         }
     }
@@ -116,7 +115,7 @@ public final class DefaultDatenpaketService implements DatenpaketService {
         try {
             return format(datenpaket, mimeType);
         } catch (IOException ioe) {
-            throw new IllegalArgumentException("strange input '" + text + "'", ioe);
+            throw new IllegalArgumentException("cannot format the given input", ioe);
         }
     }
 
@@ -127,38 +126,29 @@ public final class DefaultDatenpaketService implements DatenpaketService {
             datenpaket.importFrom(text);
             return datenpaket;
         } catch (IOException ioe) {
-            throw new IllegalArgumentException("strange input '" + text + "'", ioe);
+            throw new IllegalArgumentException("the given input is not a valid GDV data package", ioe);
         }
     }
 
     private static String format(Datenpaket datenpaket, MimeType mimeType) throws IOException {
         StringWriter swriter = new StringWriter();
-        try {
+        try (swriter) {
             AbstractFormatter formatter = getFormatterFor(mimeType, swriter);
             formatter.write(datenpaket);
-        } finally {
-            swriter.close();
         }
         return swriter.toString();
     }
 
     private static AbstractFormatter getFormatterFor(MimeType mimeType, Writer writer) {
         String type = mimeType.getSubtype().toLowerCase();
-        switch(type) {
-            case "html":
-                return new HtmlFormatter(writer);
-            case "plain":
-                return new NullFormatter(writer);
-            case "xml":
-                return new XmlFormatter(writer);
-            case "csv":
-            case "comma-separated-values":
-                return new CsvFormatter(writer);
-            case "json":
-                return new JsonFormatter(writer);
-            default:
-                throw new UnsupportedOperationException("mime-type '" + mimeType + "' is not (yet) supported");
-        }
+        return switch (type) {
+            case "html" -> new HtmlFormatter(writer);
+            case "plain" -> new NullFormatter(writer);
+            case "xml" -> new XmlFormatter(writer);
+            case "csv", "comma-separated-values" -> new CsvFormatter(writer);
+            case "json" -> new JsonFormatter(writer);
+            default -> throw new UnsupportedOperationException("mime-type '" + mimeType + "' is not (yet) supported");
+        };
     }
 
     private static List<Model> validate(Datenpaket datenpaket) {

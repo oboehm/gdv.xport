@@ -21,3 +21,4 @@ bin
 .classpath
 .project
 /lib/logs/
+/doc/log/

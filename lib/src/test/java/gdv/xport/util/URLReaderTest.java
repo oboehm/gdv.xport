@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018 by Oliver Boehm
+ * Copyright (c) 2018 - 2026 by Oliver Boehm
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,6 +25,8 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 /**
  * Unit-Tests fuer {@link URLReader}-Klasse.
  *
@@ -45,6 +47,19 @@ public final class URLReaderTest {
         File targetFile = new File("target", "musterdatei_041222.txt");
         FileUtils.write(targetFile, content, StandardCharsets.ISO_8859_1);
         FileTester.assertContentEquals(file, targetFile);
+    }
+
+    /**
+     * Fuer nicht vertrauenswuerdige URIs darf die Policy keine lokalen Dateien
+     * zulassen (Schutz vor SSRF und lokalem Datei-Lesen).
+     *
+     * @throws IOException bei Lesefehlern
+     */
+    @Test
+    public void testReadFileWithPublicPolicy() throws IOException {
+        File file = new File("src/test/resources", "musterdatei_041222.txt");
+        URLReader urlReader = new URLReader(file.toURI().toURL(), UriPolicy.PUBLIC_HTTP);
+        assertThrows(IllegalArgumentException.class, urlReader::read);
     }
 
 }

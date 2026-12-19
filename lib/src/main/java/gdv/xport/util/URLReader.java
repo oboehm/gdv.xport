@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2009 - 2012 by Oli B.
+ * Copyright (c) 2009 - 2026 by Oli B.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,10 +22,14 @@ import gdv.xport.config.Config;
 import org.apache.commons.io.FileUtils;
 import org.apache.hc.client5.http.fluent.Content;
 import org.apache.hc.client5.http.fluent.Request;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.core5.util.Timeout;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.*;
+import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLConnection;
@@ -40,17 +44,52 @@ import java.net.URLConnection;
 public class URLReader {
 
     private static final Logger LOG = LogManager.getLogger(URLReader.class);
+    private static final int CONNECT_TIMEOUT_MILLIS = 10_000;
+    private static final int READ_TIMEOUT_MILLIS = 30_000;
+    private static final CloseableHttpClient HTTP_CLIENT = HttpClients.custom()
+            .disableRedirectHandling()
+            .disableCookieManagement()
+            .build();
+
     private final URI url;
+    private final UriPolicy policy;
 
     /**
      * @param url URL, von der gelesen werden soll
      */
     public URLReader(final URL url) {
-        this(URI.create(url.toString()));
+        this(url, UriPolicy.PERMISSIVE);
     }
 
+    /**
+     * @param url    URL, von der gelesen werden soll
+     * @param policy Policy, die vor dem Lesen geprueft wird
+     */
+    public URLReader(final URL url, final UriPolicy policy) {
+        this(URI.create(url.toString()), policy);
+    }
+
+    /**
+     * Erzeugt einen URLReader mit permissiver Policy (Kompatibilitaetsmodus).
+     * Fuer nicht vertrauenswuerdige URIs bitte {@link #URLReader(URI, UriPolicy)}
+     * mit {@link UriPolicy#PUBLIC_HTTP} verwenden.
+     *
+     * @param uri URI, von der gelesen werden soll
+     */
     public URLReader(final URI uri) {
+        this(uri, UriPolicy.PERMISSIVE);
+    }
+
+    /**
+     * Erzeugt einen URLReader, der die URI vor dem Lesen gegen die angegebene
+     * Policy prueft.
+     *
+     * @param uri    URI, von der gelesen werden soll
+     * @param policy Policy, die vor dem Lesen geprueft wird
+     */
+    public URLReader(final URI uri, final UriPolicy policy) {
         this.url = uri;
+        this.policy = policy;
     }
 
     /**
@@ -58,13 +97,19 @@ public class URLReader {
      *
      * @return gelesene Seite
      * @throws IOException falls die URL nicht erreichbar ist
+     * @throws IllegalArgumentException falls die URI gegen die Policy verstoesst
      */
     public String read() throws IOException {
+        policy.check(url);
         if (url.getScheme().equals("file")) {
             return readFile();
         }
         try {
-            Content content = Request.get(url).execute().returnContent();
+            Content content = Request.get(url)
+                    .connectTimeout(Timeout.ofMilliseconds(CONNECT_TIMEOUT_MILLIS))
+                    .responseTimeout(Timeout.ofMilliseconds(READ_TIMEOUT_MILLIS))
+                    .execute(HTTP_CLIENT)
+                    .returnContent();
             return content.asString();
         } catch(IOException ioe) {
             LOG.info(ioe + " - fallback to URLConnection");
@@ -80,10 +125,14 @@ public class URLReader {
     }
 
     private static String read(final URLConnection connection) throws IOException {
+        if (connection instanceof HttpURLConnection httpConnection) {
+            httpConnection.setInstanceFollowRedirects(false);
+            httpConnection.setConnectTimeout(CONNECT_TIMEOUT_MILLIS);
+            httpConnection.setReadTimeout(READ_TIMEOUT_MILLIS);
+        }
         connection.connect();
         InputStream istream = connection.getInputStream();
-        BufferedReader in = new BufferedReader(new InputStreamReader(istream));
-        try {
+        try (istream; BufferedReader in = new BufferedReader(new InputStreamReader(istream))) {
             StringBuilder sbuf = new StringBuilder();
             while (in.ready()) {
                 String line = in.readLine();
@@ -91,10 +140,7 @@ public class URLReader {
                 sbuf.append(line);
                 sbuf.append("\n");
             }
-        return sbuf.toString().trim();
-        } finally {
-            in.close();
-            istream.close();
+            return sbuf.toString().trim();
         }
     }
 
