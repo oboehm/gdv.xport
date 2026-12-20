@@ -61,6 +61,24 @@ public final class ErrorDetailHttpMessageConverterTest {
     }
 
     /**
+     * HTML-Sonderzeichen in der Fehlermeldung muessen escaped werden.
+     *
+     * @throws IOException sollte nicht passieren
+     */
+    @org.junit.jupiter.api.Test
+    public void writeInternalHTMLShouldEscapeMessage() throws IOException {
+        String script = "<script>alert(1)</script>";
+        ErrorDetail errorDetail = new ErrorDetail(URI.create("http://test"), HttpStatus.BAD_REQUEST, script);
+        MockHttpOutputMessage outputMessage = convertErrorDetailFor(errorDetail, MediaType.TEXT_HTML);
+        String output = outputMessage.getBodyAsString(StandardCharsets.UTF_8);
+        assertThat(output, not(containsString(script)));
+        assertThat(output, containsString("&lt;script&gt;alert(1)&lt;/script&gt;"));
+        assertThat(outputMessage.getHeaders().getContentType(),
+                is(new MediaType(MediaType.TEXT_HTML, StandardCharsets.UTF_8)));
+        assertThat(outputMessage.getHeaders().getFirst("X-Content-Type-Options"), is("nosniff"));
+    }
+
+    /**
      * Bei Text als MediaType sollte Statuscode und Message enthalten sein.
      *
      * @throws IOException sollte nicht passieren
@@ -86,10 +104,14 @@ public final class ErrorDetailHttpMessageConverterTest {
     }
 
     private String convertErrorDetailFor(MediaType mediaType) throws IOException {
+        return convertErrorDetailFor(TEST_ERROR_DETAIL, mediaType).getBodyAsString(StandardCharsets.ISO_8859_1);
+    }
+
+    private MockHttpOutputMessage convertErrorDetailFor(ErrorDetail errorDetail, MediaType mediaType) throws IOException {
         ErrorDetailHttpMessageConverter converter = new ErrorDetailHttpMessageConverter(mediaType);
         MockHttpOutputMessage outputMessage = new MockHttpOutputMessage();
-        converter.writeInternal(TEST_ERROR_DETAIL, outputMessage);
-        return outputMessage.getBodyAsString(StandardCharsets.ISO_8859_1);
+        converter.writeInternal(errorDetail, outputMessage);
+        return outputMessage;
     }
 
 }

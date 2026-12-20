@@ -166,6 +166,24 @@ public final class DatenpaketControllerIT extends AbstractControllerIT {
         checkMalformedURL("html");
     }
 
+    /**
+     * HTML-Sonderzeichen in der Fehlermeldung duerfen nicht unescaped
+     * zurueckgeliefert werden (Schutz vor XSS).
+     *
+     * @throws Exception im Fehlerfall
+     */
+    @Test
+    public void testErrorDetailAsHTMLShouldEscapeScriptInput() throws Exception {
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/Datenpaket")
+                        .param("uri", "<script>alert(1)</script>")
+                        .accept(MediaType.TEXT_HTML))
+                .andReturn();
+        assertThat(result.getResponse().getStatus(), Matchers.is(HttpStatus.BAD_REQUEST.value()));
+        assertThat(result.getResponse().getContentType(), Matchers.is("text/html;charset=UTF-8"));
+        assertThat(result.getResponse().getHeader("X-Content-Type-Options"), Matchers.is("nosniff"));
+        assertThat(result.getResponse().getContentAsString(), not(containsString("<script>")));
+    }
+
     private void checkMalformedURL(String format) throws Exception {
         String response =
                 getResponseStringFor("/api/v1/Datenpaket." + format + "?uri=xxx:gibts.net");

@@ -22,6 +22,7 @@ import gdv.xport.srv.web.*;
 import org.apache.logging.log4j.*;
 import org.springframework.http.*;
 import org.springframework.http.converter.*;
+import org.springframework.web.util.HtmlUtils;
 
 import java.io.*;
 import java.nio.charset.*;
@@ -70,7 +71,10 @@ public final class ErrorDetailHttpMessageConverter extends AbstractHttpMessageCo
     protected void writeInternal(ErrorDetail errorDetail, HttpOutputMessage outputMessage)
             throws IOException, HttpMessageNotWritableException {
         LOG.info("Writing {} for {}.", errorDetail, getSupportedMediaTypes());
-        Writer writer = new OutputStreamWriter(outputMessage.getBody(), StandardCharsets.ISO_8859_1);
+        HttpHeaders headers = outputMessage.getHeaders();
+        headers.setContentType(new MediaType(getSupportedMediaTypes().get(0), StandardCharsets.UTF_8));
+        headers.set("X-Content-Type-Options", "nosniff");
+        Writer writer = new OutputStreamWriter(outputMessage.getBody(), StandardCharsets.UTF_8);
         switch (getSupportedMediaTypes().get(0).toString()) {
             case MediaType.TEXT_HTML_VALUE:
             case MediaType.TEXT_XML_VALUE:
@@ -92,10 +96,11 @@ public final class ErrorDetailHttpMessageConverter extends AbstractHttpMessageCo
     }
 
     private static void writeInternalHTML(ErrorDetail errorDetail, Writer writer) throws IOException {
+        String message = HtmlUtils.htmlEscape(String.valueOf(errorDetail.getMessage()));
         writer.write("<html>\n");
         writer.write("  <body>\n");
         writer.write("    <h1>Status " + errorDetail.getStatus() + " (" + errorDetail.getStatus().name() + ")</h1>\n");
-        writer.write("    <p>" + errorDetail.getMessage() + "</p>\n");
+        writer.write("    <p>" + message + "</p>\n");
         writer.write("  </body>\n");
         writer.write("</html>\n");
     }
