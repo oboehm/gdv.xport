@@ -39,6 +39,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.net.URI;
+import java.nio.file.Files;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -415,6 +416,22 @@ public class SatzXmlTest extends AbstractDatensatzTest {
         SatzXml fromFile = SatzXml.of(fileURI);
         assertEquals(fromResource, fromClasspath);
         assertEquals(fromResource, fromFile);
+    }
+
+    @Test
+    public void testOfShouldRejectExternalEntity() throws IOException {
+        File secret = File.createTempFile("xxe-secret", ".txt");
+        secret.deleteOnExit();
+        Files.writeString(secret.toPath(), "Adressteil");
+        String xml = Files.readString(new File("src/test/resources/gdv/xport/satz/xml/Satz100.xml").toPath());
+        int endOfDeclaration = xml.indexOf("?>") + 2;
+        String doctype = "\n<!DOCTYPE service [<!ENTITY xxe SYSTEM \"" + secret.toURI() + "\">]>";
+        xml = xml.substring(0, endOfDeclaration) + doctype + xml.substring(endOfDeclaration);
+        xml = xml.replaceFirst("<name>Adressteil</name>", "<name>&xxe;</name>");
+        File xmlFile = File.createTempFile("xxe", ".xml");
+        xmlFile.deleteOnExit();
+        Files.writeString(xmlFile.toPath(), xml);
+        assertThrows(XMLStreamException.class, () -> SatzXml.of(xmlFile));
     }
 
 }

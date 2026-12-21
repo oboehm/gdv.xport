@@ -17,6 +17,7 @@ import org.xml.sax.SAXException;
 import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLEventReader;
+import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.events.StartElement;
@@ -77,11 +78,12 @@ public final class XmlHelper {
      * @throws SAXException bei einem XML-Fehler
      * @throws IOException bei einem Lese-Fehler
      */
-    @SuppressWarnings("squid:S2755")
     public static void validate(final Source source, final String xsdResource) throws SAXException,
             IOException {
         Schema schema = getSchema(xsdResource);
         Validator validator = schema.newValidator();
+        validator.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        validator.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
         validator.validate(source);
     }
 
@@ -95,8 +97,34 @@ public final class XmlHelper {
      */
     public static Schema getSchema(final String resource) throws SAXException {
         SchemaFactory factory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
+        factory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        factory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
         URL xsdURL = XmlHelper.class.getResource(resource);
         return factory.newSchema(xsdURL);
+    }
+
+    /**
+     * Erzeugt eine {@link XMLInputFactory}, die weder DTDs noch externe
+     * Entities verarbeitet. Damit werden XXE-Angriffe unterbunden.
+     *
+     * @return gehaertete Factory
+     */
+    public static XMLInputFactory createSecureInputFactory() {
+        XMLInputFactory factory = XMLInputFactory.newInstance();
+        factory.setProperty(XMLInputFactory.SUPPORT_DTD, Boolean.FALSE);
+        factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, Boolean.FALSE);
+        setPropertyIfSupported(factory, XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        setPropertyIfSupported(factory, XMLConstants.FEATURE_SECURE_PROCESSING, Boolean.TRUE);
+        return factory;
+    }
+
+    private static void setPropertyIfSupported(final XMLInputFactory factory, final String name, final Object value) {
+        try {
+            factory.setProperty(name, value);
+        } catch (IllegalArgumentException ex) {
+            LOG.debug("XMLInputFactory {} unterstuetzt Property {} nicht.", factory.getClass().getName(), name);
+        }
     }
 
 

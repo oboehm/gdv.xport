@@ -295,18 +295,16 @@ public class SatzXml extends Datensatz {
      */
     public static SatzXml of(URI resource) throws IOException, XMLStreamException {
         String scheme = resource.getScheme();
-        switch (scheme.toLowerCase()) {
-            case "classpath":
-                return of(resource.getPath());
-            case "file":
-                return of(new File(resource));
-            default:
-                throw new UnsupportedOperationException("Protokoll '" + scheme + "' wird (noch) nicht unterstuetzt");
-        }
+        return switch (scheme.toLowerCase()) {
+            case "classpath" -> of(resource.getPath());
+            case "file" -> of(new File(resource));
+            default -> throw new UnsupportedOperationException(
+                    "Protokoll '" + scheme + "' wird (noch) nicht unterstuetzt");
+        };
     }
 
     private static SatzXml createSatzXml(InputStream istream) throws XMLStreamException {
-        XMLInputFactory xmlInputFactory = XMLInputFactory.newInstance();
+        XMLInputFactory xmlInputFactory = XmlHelper.createSecureInputFactory();
         XMLEventReader parser = xmlInputFactory.createXMLEventReader(istream);
         try {
             SatzXml satz = new SatzXml(parser);

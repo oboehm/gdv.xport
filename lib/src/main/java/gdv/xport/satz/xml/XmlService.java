@@ -27,7 +27,6 @@ import org.apache.logging.log4j.Logger;
 
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLEventReader;
-import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.events.StartElement;
 import javax.xml.stream.events.XMLEvent;
@@ -162,10 +161,7 @@ public class XmlService {
     }
 
     private static XMLEventReader createXMLEventReader(InputStream istream) throws XMLStreamException {
-        XMLInputFactory factory = XMLInputFactory.newInstance();
-        factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, Boolean.FALSE);
-        factory.setProperty(XMLInputFactory.SUPPORT_DTD, Boolean.FALSE);
-        return factory.createXMLEventReader(istream);
+        return XmlHelper.createSecureInputFactory().createXMLEventReader(istream);
     }
 
     /** Only for internal fallback. */
