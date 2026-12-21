@@ -25,6 +25,8 @@ import org.springframework.mock.http.*;
 
 import java.io.*;
 import java.nio.charset.*;
+import java.util.*;
+import java.util.concurrent.*;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
@@ -105,12 +107,62 @@ public final class DatenpaketHttpMessageConverterTest {
 
     private static String convertEmptyDatenpaketFor(MediaType mediaType) throws IOException {
         DatenpaketHttpMessageConverter converter = new DatenpaketHttpMessageConverter(mediaType);
-        Datenpaket datenpaket = new Datenpaket("Empty");
+        return convertFor(converter, new Datenpaket("Empty"));
+    }
+
+    /**
+     * Der Converter wird als Singleton verwendet. Formatter duerfen deshalb
+     * keinen Zustand zwischen zwei Requests teilen.
+     *
+     * @throws IOException sollte nicht passieren
+     */
+    @org.junit.jupiter.api.Test
+    public void testFormatterStateIsNotShared() throws IOException {
+        DatenpaketHttpMessageConverter converter = new DatenpaketHttpMessageConverter(MediaType.TEXT_HTML);
+        String first = convertFor(converter, new Datenpaket("One"));
+        String second = convertFor(converter, new Datenpaket("Two"));
+        assertThat(first, containsString("One"));
+        assertThat(second, containsString("Two"));
+        assertThat(second, not(containsString("One")));
+    }
+
+    private static String convertFor(DatenpaketHttpMessageConverter converter, Datenpaket datenpaket)
+            throws IOException {
         MockHttpOutputMessage outputMessage = new MockHttpOutputMessage();
         converter.writeInternal(datenpaket, outputMessage);
         String output = outputMessage.getBodyAsString(StandardCharsets.ISO_8859_1);
         LOG.info("output = \"{}\"", StringUtils.abbreviate(output, 40));
         return output;
+    }
+
+    /**
+     * Parallele Requests duerfen ihre Ausgaben nicht vermischen.
+     *
+     * @throws Exception sollte nicht passieren
+     */
+    @org.junit.jupiter.api.Test
+    public void testConcurrentWritesAreIsolated() throws Exception {
+        DatenpaketHttpMessageConverter converter = new DatenpaketHttpMessageConverter(MediaType.TEXT_HTML);
+        int requests = 4;
+        ExecutorService executor = Executors.newFixedThreadPool(requests);
+        try {
+            List<Future<String>> outputs = new ArrayList<>();
+            for (int i = 0; i < requests; i++) {
+                String vuNummer = "VU" + i;
+                outputs.add(executor.submit(() -> convertFor(converter, new Datenpaket(vuNummer))));
+            }
+            for (int i = 0; i < requests; i++) {
+                String output = outputs.get(i).get(30, TimeUnit.SECONDS);
+                assertThat(output, containsString("VU" + i));
+                for (int j = 0; j < requests; j++) {
+                    if (j != i) {
+                        assertThat(output, not(containsString("VU" + j)));
+                    }
+                }
+            }
+        } finally {
+            executor.shutdownNow();
+        }
     }
 
 }

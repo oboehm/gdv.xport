@@ -14,6 +14,10 @@ import java.io.*;
  * <p>
  * Seit 5.0 wird das {@link AutoCloseable}-Interface implementiert.
  * </p>
+ * <p>
+ * Formatter sind zustandsbehaftet und damit <em>nicht</em> thread-safe. Fuer
+ * jede Ausgabe ist eine neue Instanz zu verwenden.
+ * </p>
  *
  * @author oliver (ob@aosd.de)
  * @since 0.5.0 (29.11.2010)
