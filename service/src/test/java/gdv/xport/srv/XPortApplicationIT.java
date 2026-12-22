@@ -32,8 +32,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.isEmptyOrNullString;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.text.IsEmptyString.emptyOrNullString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -46,8 +46,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  *
  * @author oboehm
  */
-@SpringBootTest(classes = XPortApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "management.endpoints.web.exposure.include=health,info")
+@SpringBootTest(classes = XPortApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class XPortApplicationIT {
 
     private static final Logger LOG = LogManager.getLogger(XPortApplicationIT.class);
@@ -78,23 +77,42 @@ public class XPortApplicationIT {
     public void testApplicationConfig() {
         String applName = env.getProperty("spring.application.name");
         LOG.info("applName = \"{}\".", applName);
-        assertThat(applName, not(isEmptyOrNullString()));
+        assertThat(applName, not(emptyOrNullString()));
     }
 
     /**
-     * Hier ueberprufen wir den Info-Endpoint des Actuators, der einige
-     * Informationen zur Anwendung (wie die Version) liefern sollte.
+     * Der Health-Endpoint des Actuators muss erreichbar sein.
      */
     @Test
-    public void testInfo() {
+    public void testHealth() {
         ResponseEntity<String> response = client.get()
+                .uri("/actuator/health")
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .toEntity(String.class);
+        LOG.info("health = \"{}\"", response.getBody());
+        assertEquals(200, response.getStatusCode().value());
+        assertNotNull(response.getBody());
+    }
+
+    /**
+     * Weitere Actuator-Endpunkte und die OpenAPI-Dokumentation duerfen
+     * standardmaessig nicht exponiert sein.
+     */
+    @Test
+    public void testExposureIsRestricted() {
+        ResponseEntity<String> info = client.get()
                 .uri("/actuator/info")
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .toEntity(String.class);
-        String info = response.getBody();
-        LOG.info("info = \"{}\"", info);
-        assertNotNull(info);
+        assertEquals(404, info.getStatusCode().value());
+        ResponseEntity<String> apiDocs = client.get()
+                .uri("/v3/api-docs")
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .toEntity(String.class);
+        assertEquals(404, apiDocs.getStatusCode().value());
     }
 
     /**

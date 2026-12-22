@@ -24,6 +24,8 @@ Wird die Anwendung lokal gestartet, kann über
 * http://localhost:2517/swagger-ui/index.html#/datenpaket-controller
 
 die Dokumentation der REST-Services unter "datenpaket-controller eingesehen werden.
+Standardmaessig ist die OpenAPI-Dokumentation deaktiviert und muss lokal z.B. mit
+`--springdoc.api-docs.enabled=true --springdoc.swagger-ui.enabled=true` aktiviert werden.
 Andere REST-Services, die in der Dokumentation angzeigt werden, sind Bestandteil der Spring-Booot-Anwendung.
 
 Bestandteil der REST-Services ist auch eine kleine Web-Oberfläche auf Basis von Thymeleaf.
