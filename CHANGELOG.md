@@ -9,6 +9,27 @@ genauso wie an [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Aus Gründen der Übersichtlichkeit sind bei älteren Versionen die einzelnen Patch-Versionen nicht extra aufgeführt, sondern in der Minor-Version.
 
 
+## [Planned]
+
+- Deprecated Aufrufe entfernen
+
+
+## [Unreleased]
+
+### Security
+
+- SSRF und lokales Datei-Lesen über `uri`-Parameter unterbunden
+- XSS in HTML-Fehlerantworten behoben
+- XML-Parser gegen XXE gehärtet
+- Größenlimits für Request-Bodies und URL-Antworten sowie Timeouts ergänzt
+- Actuator auf `health` beschränkt, OpenAPI/Swagger standardmäßig deaktiviert
+- Logging von Rohdaten bereinigt, Log-Injection verhindert und JDBC-Appender deaktiviert
+
+### Fixed
+
+- Formatter-State pro Request isoliert (keine Datenvermischung bei parallelen Requests)
+
+
 ## [7.3.1] - 2026-07-07
 
 ### Fixed
