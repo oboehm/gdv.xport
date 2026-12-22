@@ -25,7 +25,6 @@ import gdv.xport.util.URLReader;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.servlet.http.HttpServletRequest;
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -38,6 +37,7 @@ import org.springframework.ui.Model;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import patterntesting.runtime.log.LogWatch;
 import patterntesting.runtime.util.Converter;
 
@@ -59,6 +59,7 @@ import static gdv.xport.srv.config.AppConfig.TEXT_CSV;
 public final class DatenpaketController {
 
     private static final Logger LOG = LogManager.getLogger(DatenpaketController.class);
+    static final int MAX_REQUEST_BODY_SIZE = 10 * 1024 * 1024;
 
     @Autowired
     private DatenpaketService service;
@@ -96,7 +97,7 @@ public final class DatenpaketController {
     List<Model> validate(
             @Parameter(description = "Datenpaket im GDV-Format (alternativ als Parameter)") @RequestParam(value = "text", required = false) String text,
             HttpServletRequest request) throws IOException {
-        String body = IOUtils.toString(request.getInputStream(), StandardCharsets.ISO_8859_1);
+        String body = readBody(request);
         String content = (StringUtils.isBlank(text)) ? body : text;
         return validate(content);
     }
@@ -191,6 +192,22 @@ public final class DatenpaketController {
         return service.importDatenpaket(content);
     }
 
+    private static String readBody(HttpServletRequest request) throws IOException {
+        if (request.getContentLengthLong() > MAX_REQUEST_BODY_SIZE) {
+            throw payloadTooLarge();
+        }
+        byte[] body = request.getInputStream().readNBytes(MAX_REQUEST_BODY_SIZE + 1);
+        if (body.length > MAX_REQUEST_BODY_SIZE) {
+            throw payloadTooLarge();
+        }
+        return new String(body, StandardCharsets.ISO_8859_1);
+    }
+
+    private static ResponseStatusException payloadTooLarge() {
+        return new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE,
+                "Request body exceeds maximum size of " + MAX_REQUEST_BODY_SIZE + " bytes");
+    }
+
     private static String readFrom(URI uri) throws IOException {
         LogWatch watch = new LogWatch();
         LOG.info("Reading Datenpakete from {}...", uri);
@@ -212,7 +229,7 @@ public final class DatenpaketController {
     )
     public @ResponseBody ResponseEntity<Datenpaket> importDatenpaketV2(
             HttpServletRequest request) throws IOException {
-        String content = IOUtils.toString(request.getInputStream(), StandardCharsets.ISO_8859_1);
+        String content = readBody(request);
         return getDatenpaketResponseEntity("", content, request);
     }
 
@@ -238,7 +255,7 @@ public final class DatenpaketController {
                     " normalerweise wird das Format ueber den Accept-Header vorgegeben, kann aber hierueber explizit gesetzt werden.",
                     example = "JSON") @RequestParam(required = false) String format,
             HttpServletRequest request) throws IOException {
-        String content = IOUtils.toString(request.getInputStream(), StandardCharsets.ISO_8859_1);
+        String content = readBody(request);
         return getDatenpaketResponseEntity(format, content, request);
     }
 

@@ -221,6 +221,21 @@ public final class DatenpaketControllerIT extends AbstractControllerIT {
     }
 
     /**
+     * Zu grosse Request-Bodies werden mit 413 abgelehnt.
+     *
+     * @throws Exception im Fehlerfall
+     */
+    @Test
+    public void testRejectOversizedRequestBody() throws Exception {
+        byte[] body = new byte[DatenpaketController.MAX_REQUEST_BODY_SIZE + 1];
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/Datenpaket")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content(body))
+                .andReturn();
+        assertThat(result.getResponse().getStatus(), Matchers.is(HttpStatus.CONTENT_TOO_LARGE.value()));
+    }
+
+    /**
      * Hier testen wir den Exceptionhandler direkt. Im Gegensatz zur vorigen
      * Version dieser Testmethode testen wir nicht mehr das zurueckgegebene
      * Format (JSON), sondern das zurueckgegebenen Objekt. Trotzdem setzen
