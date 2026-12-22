@@ -64,7 +64,7 @@ public final class XmlHelper {
             throws SAXException, IOException {
         Reader reader = new StringReader(xmlString);
         Source source = new StreamSource(reader);
-        LOG.debug("validating " + xmlString + "...");
+        LOG.debug("validating XML with {} characters...", xmlString.length());
         validate(source, xsdResource);
     }
 

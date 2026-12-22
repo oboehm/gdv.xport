@@ -85,7 +85,7 @@ public class Vorsatz extends Satz {
         this();
         try {
             this.importFrom(content);
-            LOG.debug(this + " created from \"" + content + '"');
+            LOG.debug("{} created.", this);
         } catch (IOException ioe) {
             throw new IllegalArgumentException("argument too short", ioe);
         }

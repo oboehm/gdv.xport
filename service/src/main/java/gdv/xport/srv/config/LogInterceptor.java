@@ -19,13 +19,14 @@ package gdv.xport.srv.config;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Enumeration;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Der LogInterceptor protokolliert die ein- und ausgehenden Requests.
@@ -35,6 +36,9 @@ import java.util.Map;
 public final class LogInterceptor implements HandlerInterceptor {
 
     private static final Logger LOG = LogManager.getLogger(LogInterceptor.class);
+    static final String MASKED_VALUE = "***";
+    private static final Set<String> SENSITIVE_HEADERS =
+            Set.of("authorization", "proxy-authorization", "cookie", "set-cookie");
 
     /**
      * Hierueber wird die Anfrage mitprotokolliert.
@@ -52,7 +56,7 @@ public final class LogInterceptor implements HandlerInterceptor {
             Enumeration<String> headerNames = request.getHeaderNames();
             while (headerNames.hasMoreElements()) {
                 String name = headerNames.nextElement();
-                LOG.debug("\t{}=\"{}\"", name, request.getHeader(name));
+                LOG.debug("\t{}=\"{}\"", sanitize(name), MASKED_VALUE);
             }
         }
         return true;
@@ -71,25 +75,29 @@ public final class LogInterceptor implements HandlerInterceptor {
         if (ex == null) {
             logAccess("->", request, response);
         } else {
-            LOG.error("{} ** \"{} {} {}\" {}:", request.getRemoteHost(), request.getMethod(), request.getRequestURI(),
-                    request.getProtocol(), response.getStatus(), ex);
+            LOG.error("{} ** \"{} {} {}\" {}:", sanitize(request.getRemoteHost()), sanitize(request.getMethod()),
+                    sanitize(request.getRequestURI()), sanitize(request.getProtocol()), response.getStatus(), ex);
         }
     }
 
     private static void logAccess(String prefix, HttpServletRequest request, HttpServletResponse response) {
         int status = response.getStatus();
+        String remoteHost = sanitize(request.getRemoteHost());
+        String method = sanitize(request.getMethod());
+        String requestURI = sanitize(getRequestURIwithParams(request));
+        String protocol = sanitize(request.getProtocol());
+        String contentType = getHeader(request, "Content-Type");
+        String accept = getHeader(request, "accept");
+        String userAgent = getHeader(request, "user-agent");
         if (status >= 500) {
-            LOG.error("{} {} \"{} {} {}\" {} {} {} {} {}", request.getRemoteHost(), prefix, request.getMethod(),
-                    getRequestURIwithParams(request), request.getProtocol(), status, request.getContentLength(),
-                    getHeader(request, "Content-Type"), getHeader(request, "accept"), getHeader(request, "user-agent"));
+            LOG.error("{} {} \"{} {} {}\" {} {} {} {} {}", remoteHost, prefix, method, requestURI, protocol, status,
+                    request.getContentLength(), contentType, accept, userAgent);
         } else if (status >= 400) {
-            LOG.warn("{} {} \"{} {} {}\" {} {} {} {} {}", request.getRemoteHost(), prefix, request.getMethod(),
-                    getRequestURIwithParams(request), request.getProtocol(), status, request.getContentLength(),
-                    getHeader(request, "Content-Type"), getHeader(request, "accept"), getHeader(request, "user-agent"));
+            LOG.warn("{} {} \"{} {} {}\" {} {} {} {} {}", remoteHost, prefix, method, requestURI, protocol, status,
+                    request.getContentLength(), contentType, accept, userAgent);
         } else {
-            LOG.info("{} {} \"{} {} {}\" {} {} {} {} {}", request.getRemoteHost(), prefix, request.getMethod(),
-                    getRequestURIwithParams(request), request.getProtocol(), status, request.getContentLength(),
-                    getHeader(request, "Content-Type"), getHeader(request, "accept"), getHeader(request, "user-agent"));
+            LOG.info("{} {} \"{} {} {}\" {} {} {} {} {}", remoteHost, prefix, method, requestURI, protocol, status,
+                    request.getContentLength(), contentType, accept, userAgent);
         }
     }
 
@@ -98,33 +106,51 @@ public final class LogInterceptor implements HandlerInterceptor {
         if ("/error".equals(requestURI)) {
             Object errorRequestURI = request.getAttribute("jakarta.servlet.error.request_uri");
             if (errorRequestURI != null) {
-                LOG.debug("Request '{}' is mapped to '{}'.", requestURI, errorRequestURI);
+                LOG.debug("Request '{}' is mapped to '{}'.", sanitize(requestURI),
+                        sanitize(errorRequestURI.toString()));
                 requestURI = errorRequestURI.toString();
             }
         }
         if ("GET".equalsIgnoreCase(request.getMethod())) {
             requestURI += toParameterString(request.getParameterMap());
         }
-        return requestURI;
+        return sanitize(requestURI);
     }
 
-    private static String toParameterString(Map<String, String[]> parameterMap) {
+    static String toParameterString(Map<String, String[]> parameterMap) {
         if (parameterMap.isEmpty()) {
             return "";
         }
         StringBuilder buf = new StringBuilder();
         for (Map.Entry<String, String[]> entry : parameterMap.entrySet()) {
             buf.append('&');
-            buf.append(entry.getKey());
+            buf.append(sanitize(entry.getKey()));
             buf.append('=');
-            buf.append(StringUtils.arrayToCommaDelimitedString(entry.getValue()));
+            buf.append(MASKED_VALUE);
         }
         buf.setCharAt(0, '?');
         return buf.toString();
     }
 
     private static String getHeader(HttpServletRequest request, String name) {
-        return name + "=\"" + request.getHeader(name) + '"';
+        return name + "=\"" + maskHeader(name, request.getHeader(name)) + '"';
+    }
+
+    static String maskHeader(final String name, final String value) {
+        if (value == null) {
+            return "null";
+        }
+        if (SENSITIVE_HEADERS.contains(name.toLowerCase(Locale.ROOT))) {
+            return MASKED_VALUE;
+        }
+        return sanitize(value);
+    }
+
+    static String sanitize(final String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replace("\r", "").replace("\n", "");
     }
 
 }

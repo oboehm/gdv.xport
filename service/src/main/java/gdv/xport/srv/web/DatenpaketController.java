@@ -141,7 +141,6 @@ public final class DatenpaketController {
     private List<Model> validate(String content) {
         LogWatch watch = new LogWatch();
         LOG.info("Validating Datenpakete of {}...", Converter.getMemoryAsString(StringUtils.length(content)));
-        LOG.debug(content);
         List<Model> violations = service.validate(content);
         LOG.info("Validating Datenpakete finished with {} violation(s) in {}.", violations.size(), watch);
         return violations;

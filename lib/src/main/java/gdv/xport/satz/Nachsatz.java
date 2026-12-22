@@ -89,7 +89,7 @@ public final class Nachsatz extends Satz {
         Nachsatz nachsatz = new Nachsatz();
         try {
             nachsatz.importFrom(content);
-            LOG.debug("{} created from \"{}\"", nachsatz, content);
+            LOG.debug("{} created.", nachsatz);
             return nachsatz;
         } catch (IOException ioe) {
             throw new IllegalArgumentException("argument too short", ioe);

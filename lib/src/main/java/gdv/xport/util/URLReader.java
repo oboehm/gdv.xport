@@ -157,7 +157,6 @@ public class URLReader {
             StringBuilder sbuf = new StringBuilder();
             String line;
             while ((line = in.readLine()) != null) {
-                LOG.debug(line);
                 sbuf.append(line);
                 sbuf.append('\n');
             }

@@ -21,6 +21,12 @@ import org.apache.logging.log4j.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.mock.web.*;
 
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 /**
  * Unit-Teests fuer {@link LogInterceptor}.
  *
@@ -82,6 +88,35 @@ public final class LogInterceptorTest {
         request.setRequestURI("/error");
         request.setAttribute("jakarta.servlet.error.request_uri", "/gibts/net");
         interceptor.preHandle(request, response, "testError");
+    }
+
+    @org.junit.jupiter.api.Test
+    public void testSanitizeRemovesLineBreaks() {
+        assertEquals("ab", LogInterceptor.sanitize("a\r\nb"));
+        assertEquals("", LogInterceptor.sanitize(null));
+    }
+
+    @org.junit.jupiter.api.Test
+    public void testQueryParametersAreMasked() {
+        String params = LogInterceptor.toParameterString(Map.of(
+                "uri", new String[]{"http://example.org/data"},
+                "text", new String[]{"sensitive body"}));
+        assertTrue(params.contains("uri=***"));
+        assertTrue(params.contains("text=***"));
+        assertFalse(params.contains("example.org"));
+        assertFalse(params.contains("sensitive"));
+    }
+
+    @org.junit.jupiter.api.Test
+    public void testSensitiveHeadersAreMasked() {
+        assertEquals("***", LogInterceptor.maskHeader("Authorization", "Bearer secret"));
+        assertEquals("***", LogInterceptor.maskHeader("Cookie", "session=secret"));
+        assertEquals("text/plain", LogInterceptor.maskHeader("Content-Type", "text/plain"));
+    }
+
+    @org.junit.jupiter.api.Test
+    public void testHeaderLineBreaksAreRemoved() {
+        assertEquals("value", LogInterceptor.maskHeader("user-agent", "val\r\nue"));
     }
 
 }
