@@ -18,12 +18,12 @@
 
 package gdv.xport.util;
 
+import jakarta.validation.ValidationException;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import jakarta.validation.ValidationException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
@@ -351,16 +351,11 @@ public class SatzTyp {
 	public int getArt() {
 		assertTrue("Art", hasArt());
 		if (this.getSparte() == 10) {
-			switch (this.getWagnisart()) {
-				case 1:
-				case 3:
-					return 13;
-				case 4:
-				case 8:
-					return 48;
-				default:
-					return this.getWagnisart();
-			}
+            return switch (this.getWagnisart()) {
+                case 1, 3 -> 13;
+                case 4, 8 -> 48;
+                default -> this.getWagnisart();
+            };
 		} else if (this.getSparte() == 20) {
 			return this.getKrankenFolgeNr();
 		} else if (this.getSparte() == 580) {
@@ -411,6 +406,7 @@ public class SatzTyp {
 	 * @deprecated bitte {@link #getGdvSatzartNummer()} verwenden // TODO: mit v9
 	 *             entsorgen
 	 */
+	@Deprecated
 	public int getTeildatensatzNummer() {
 		assertTrue("TeildatensatzNummer", hasTeildatensatzNummer());
 		return teil[3];
