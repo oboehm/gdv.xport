@@ -54,7 +54,7 @@ public final class SatznummerSimpleTest {
     @Test
     public void testEquals() {
         Satznummer nummer = new Satznummer();
-        Satznummer nr = new Satznummer(new Zeichen(Bezeichner.SATZ_NR_1, 256));
+        Satznummer nr = new Satznummer(new Zeichen(Bezeichner.SATZNUMMER, ByteAdresse.of(256)));
         ObjectTester.assertEquals(nummer, nr);
     }
 

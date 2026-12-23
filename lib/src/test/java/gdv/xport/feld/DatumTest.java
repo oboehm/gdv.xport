@@ -69,16 +69,16 @@ public final class DatumTest extends AbstractFeldTest {
     @Test
     public void testToDate() {
         assertThrows(IllegalStateException.class, () -> {
-            Datum silvester = new Datum("Silvester", "31122009");
+            Datum silvester = new Datum(Bezeichner.of("Silvester"), 8, ByteAdresse.of(1), "31122009");
             LOG.info("Silvester is at " + silvester.toDate());
-            Datum invalid = new Datum("invalid", "xxxxxxxx");
+            Datum invalid = new Datum(Bezeichner.of("invalid"), 8, ByteAdresse.of(1), "xxxxxxxx");
             LOG.info("invalid date: " + invalid.toDate());
         });
     }
 
     @Test
     public void testToLocalDate() {
-        Datum valentinstag2021 = new Datum("Valentinstag", "14022021");
+        Datum valentinstag2021 = new Datum(Bezeichner.of("Valentinstag"), 8, ByteAdresse.of(1), "14022021");
         assertEquals(LocalDate.of(2021, 2, 14), valentinstag2021.toLocalDate());
     }
 
@@ -87,7 +87,7 @@ public final class DatumTest extends AbstractFeldTest {
      */
     @Test
     public void testIsValid() {
-        Datum xmas = new Datum("Xmas", "24122009");
+        Datum xmas = new Datum(Bezeichner.of("Xmas"), 8, ByteAdresse.of(1), "24122009");
         assertTrue(xmas.isValid(), xmas + " should be a valid date");
         assertEquals(0, xmas.validate().size());
     }
@@ -97,7 +97,7 @@ public final class DatumTest extends AbstractFeldTest {
      */
     @Test
     public void testValidateEmptyDatum() {
-        Datum empty = new Datum(Bezeichner.of("empty"), 8, 1);
+        Datum empty = new Datum(Bezeichner.of("empty"), 8, ByteAdresse.of(1));
         assertTrue(empty.isValid(), empty + " should be valid");
     }
 
@@ -123,7 +123,7 @@ public final class DatumTest extends AbstractFeldTest {
      * @param mmddjjjj the mmddjjjj
      */
     private void checkInvalidDatum(final String mmddjjjj) {
-        Datum datum = new Datum("Test-Datum", mmddjjjj);
+        Datum datum = new Datum(Bezeichner.of("Test-Datum"), mmddjjjj.length(), ByteAdresse.of(1), mmddjjjj);
         assertTrue(datum.isInvalid(), datum + " is not a valid date!");
         List<ConstraintViolation> violations = datum.validate();
         for (ConstraintViolation violation : violations) {
@@ -135,14 +135,14 @@ public final class DatumTest extends AbstractFeldTest {
     @Test
     public void testSetInhaltStrict() {
         assertThrows(IllegalArgumentException.class, () -> {
-            Datum datumTest = new Datum(Bezeichner.DATUM_SEPA, 3).mitConfig(Config.STRICT.withProperty("gdv.feld.truncate", "true"));
+            Datum datumTest = new Datum(Bezeichner.DATUM_SEPA, ByteAdresse.of(3)).mitConfig(Config.STRICT.withProperty("gdv.feld.truncate", "true"));
             datumTest.setInhalt("00011800");
         });
     }
 
     @Test
     public void testIsInvalidLax() {
-        Datum datumTest = new Datum(Bezeichner.DATUM_SEPA, 3).mitConfig(Config.LAX);
+        Datum datumTest = new Datum(Bezeichner.DATUM_SEPA, ByteAdresse.of(3)).mitConfig(Config.LAX);
         datumTest.setInhalt("33011800");
         assertTrue(datumTest.isInvalid());
     }
@@ -194,7 +194,7 @@ public final class DatumTest extends AbstractFeldTest {
      * @param inhalt the inhalt
      */
     private static void checkDatum(final String inhalt, final boolean valid) {
-        Datum datum = new Datum("Test-Datum", inhalt).mitConfig(Config.LAX);
+        Datum datum = new Datum(Bezeichner.of("Test-Datum"), inhalt.length(), ByteAdresse.of(1), inhalt).mitConfig(Config.LAX);
         assertEquals(inhalt, datum.getInhalt());
         assertEquals(valid, datum.isValid(), datum + " gueltig?");
     }
@@ -204,7 +204,7 @@ public final class DatumTest extends AbstractFeldTest {
      */
     @Test
     public void testIsEmpty() {
-        Datum empty = new Datum("empty", "00000000");
+        Datum empty = new Datum(Bezeichner.of("empty"), 8, ByteAdresse.of(1), "00000000");
         assertTrue(empty.isEmpty(), empty + " is empty");
     }
 
@@ -241,19 +241,19 @@ public final class DatumTest extends AbstractFeldTest {
     }
 
     private static void checkDatumFormat(final String inhalt, final String expected) {
-        Datum datum = new Datum("Test-Datum", inhalt);
+        Datum datum = new Datum(Bezeichner.of("Test-Datum"), inhalt.length(), ByteAdresse.of(1), inhalt);
         assertEquals(expected, datum.format());
     }
 
     @Test
     public void testGetFormat() {
-        Datum datum = new Datum(Bezeichner.DATUM_SEPA, 8, 1);
+        Datum datum = new Datum(Bezeichner.DATUM_SEPA, 8, ByteAdresse.of(1));
         assertEquals("TTMMJJJJ", datum.getFormat());
     }
 
     @Test
     public void testAddOne() {
-        Datum d = new Datum("Test-Datum", "31032021");
+        Datum d = new Datum(Bezeichner.of("Test-Datum"), 8, ByteAdresse.of(1), "31032021");
         Datum e = new Datum(d);
         BigDecimal added = d.add(BigDecimal.ONE);
         assertEquals("01042021", d.getInhalt());
@@ -263,7 +263,7 @@ public final class DatumTest extends AbstractFeldTest {
 
     @Test
     public void testConfig() {
-        Datum d = new Datum(Bezeichner.DATUM_SEPA, 1);
+        Datum d = new Datum(Bezeichner.DATUM_SEPA, ByteAdresse.of(1));
         Datum strict = d.mitConfig(Config.STRICT);
         d.setInhalt("a");
         assertFalse(d.isValid());

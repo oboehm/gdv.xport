@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public final class BetragMitVorzeichenTest extends AbstractFeldTest {
 
-    private final BetragMitVorzeichen betrag = new BetragMitVorzeichen(Bezeichner.of("Test"), 5, 1);
+    private final BetragMitVorzeichen betrag = new BetragMitVorzeichen(Bezeichner.of("Test"), 5, ByteAdresse.of(1));
 
     /* (non-Javadoc)
      * @see gdv.xport.feld.AbstractFeldTest#getTestFeld()
@@ -108,8 +108,8 @@ public final class BetragMitVorzeichenTest extends AbstractFeldTest {
 
     @Test
     public void testOf() {
-        NumFeld betrag = new NumFeld(Bezeichner.GESAMTBEITRAG_BRUTTO, 40, "00000000004711", 2);
-        AlphaNumFeld vorzeichen = new Zeichen(Bezeichner.VORZEICHEN, 54, '+');
+        NumFeld betrag = new NumFeld(Bezeichner.GESAMTBEITRAG_BRUTTO, ByteAdresse.of(40), "00000000004711", 2);
+        AlphaNumFeld vorzeichen = new Zeichen(Bezeichner.VORZEICHEN, ByteAdresse.of(54), '+');
         BetragMitVorzeichen bmz = BetragMitVorzeichen.of(betrag, vorzeichen);
         assertEquals(54, bmz.getEndAdresse());
         assertEquals("00000000004711+", bmz.getInhalt());
@@ -119,8 +119,8 @@ public final class BetragMitVorzeichenTest extends AbstractFeldTest {
     @Test
     public void testOfWithException() {
         assertThrows(IllegalArgumentException.class, () -> {
-            NumFeld betrag = new NumFeld(Bezeichner.GESAMTBEITRAG_BRUTTO, 40, "00000000004711", 2);
-            AlphaNumFeld vorzeichen = new Zeichen(Bezeichner.VORZEICHEN, 55, '+');
+            NumFeld betrag = new NumFeld(Bezeichner.GESAMTBEITRAG_BRUTTO, ByteAdresse.of(40), "00000000004711", 2);
+            AlphaNumFeld vorzeichen = new Zeichen(Bezeichner.VORZEICHEN, ByteAdresse.of(55), '+');
             BetragMitVorzeichen.of(betrag, vorzeichen);
         });
     }
@@ -139,14 +139,14 @@ public final class BetragMitVorzeichenTest extends AbstractFeldTest {
 
     @Test
     public void testCtor() {
-        BetragMitVorzeichen betragMitVZ= new BetragMitVorzeichen(Bezeichner.of("betragTestVZ"), 10, 2);
+        BetragMitVorzeichen betragMitVZ= new BetragMitVorzeichen(Bezeichner.of("betragTestVZ"), 10, ByteAdresse.of(2));
         assertEquals('+', betragMitVZ.getVorzeichen());
     }
 
     @Test
     public void testSetInhaltNull() {
         assertThrows(IllegalArgumentException.class, () -> {
-            BetragMitVorzeichen betragMitVz = new BetragMitVorzeichen(Bezeichner.of("betragTestVZ"), 10, 2).mitConfig(Config.STRICT);
+            BetragMitVorzeichen betragMitVz = new BetragMitVorzeichen(Bezeichner.of("betragTestVZ"), 10, ByteAdresse.of(2)).mitConfig(Config.STRICT);
             String wert = null;
             betragMitVz.setInhalt(wert);
         });

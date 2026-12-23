@@ -33,50 +33,50 @@ public class VersionTest {
 
     @Test
     public void testVersion() {
-        Version v = new Version(Bezeichner.VERSION_SATZART_0001, 96);
+        Version v = new Version(Bezeichner.SATZART_0001, ByteAdresse.of(96));
         assertEquals(96, v.getByteAdresse());
-        assertEquals((Bezeichner.VERSION_SATZART_0001), v.getBezeichner());
+        assertEquals((Bezeichner.SATZART_0001), v.getBezeichner());
     }
 
     @Test
     public void testGetSatzTyp1() {
-        Version v = new Version(Bezeichner.VERSION_SATZART_0001, 96);
+        Version v = new Version(Bezeichner.SATZART_0001, ByteAdresse.of(96));
         assertEquals(SatzTyp.of("0001"), v.getSatzTyp());
     }
 
     @Test
     public void testGetSatzTyp210() {
-        Version v = new Version(Bezeichner.VERSION_SATZART_0210_050, 105);
+        Version v = new Version(Bezeichner.SATZART_0210_050, ByteAdresse.of(105));
         assertEquals(SatzTyp.of("0210.050"), v.getSatzTyp());
     }
 
     @Test
     public void testGetSatzTyp0210080() {
-        Version v = new Version(new Bezeichner("Satzart 0210", "Satzart0210080"), 171);
+        Version v = new Version(new Bezeichner("Satzart 0210", "Satzart0210080"), ByteAdresse.of(171));
         assertEquals(SatzTyp.of("0210.080"), v.getSatzTyp());
     }
 
     @Test
     public void testGetSatzTyp02102() {
-        Version v = new Version(new Bezeichner("Satzart 0210", "Satzart02102"), 183);
+        Version v = new Version(new Bezeichner("Satzart 0210", "Satzart02102"), ByteAdresse.of(183));
         assertEquals(SatzTyp.of("0210.170"), v.getSatzTyp());
     }
 
     @Test
     public void testGetSatzTyp0300() {
-        Version v = new Version(new Bezeichner("Beteiligungs-Informationssatz Satzart 0300"), 210);
+        Version v = new Version(new Bezeichner("Beteiligungs-Informationssatz Satzart 0300"), ByteAdresse.of(210));
         assertEquals(SatzTyp.of("0300"), v.getSatzTyp());
     }
 
     @Test
     public void testGetSatzTyp0251() {
-        Version v = new Version(new Bezeichner("Satzart 0251 Einzelanmeldung"), 174);
+        Version v = new Version(new Bezeichner("Satzart 0251 Einzelanmeldung"), ByteAdresse.of(174));
         assertEquals(251, v.getSatzTyp().getSatzart());
     }
 
     @Test
     public void testGetSatzTyp9999() {
-        Version v = new Version(new Bezeichner("Nachsatz Satzart 9999", "Nachsatzsatzart9999"), 225);
+        Version v = new Version(new Bezeichner("Nachsatz Satzart 9999", "Nachsatzsatzart9999"), ByteAdresse.of(225));
         assertEquals(SatzTyp.of("9999"), v.getSatzTyp());
     }
 

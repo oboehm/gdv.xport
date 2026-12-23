@@ -82,7 +82,7 @@ public final class FeldTest extends AbstractFeldTest {
      */
     @Test
     public void testFeld() {
-        Feld zeichen = new Feld("Testfeld", 1, 1, 'x', Align.LEFT);
+        Feld zeichen = new Feld(Bezeichner.of("Testfeld"), ByteAdresse.of(1), "x", Align.LEFT);
         assertEquals("x", zeichen.getInhalt());
     }
 
@@ -99,9 +99,9 @@ public final class FeldTest extends AbstractFeldTest {
      */
     @Test
     public void testOverlapsWith() {
-        Feld a = new Feld(Bezeichner.of("a"), 2, 1, Align.LEFT);    // Byte 1-2
-        Feld b = new Feld(Bezeichner.of("b"), 2, 3, Align.LEFT);    // Byte 3-4
-        Feld c = new Feld(Bezeichner.of("c"), 2, 2, Align.LEFT);    // Byte 2-3
+        Feld a = new Feld(Bezeichner.of("a"), 2, ByteAdresse.of(1), Align.LEFT);    // Byte 1-2
+        Feld b = new Feld(Bezeichner.of("b"), 2, ByteAdresse.of(3), Align.LEFT);    // Byte 3-4
+        Feld c = new Feld(Bezeichner.of("c"), 2, ByteAdresse.of(2), Align.LEFT);    // Byte 2-3
         assertFalse(a.overlapsWith(b), a + " overlaps with " + b);
         assertFalse(b.overlapsWith(a), b + " overlaps with " + a);
         assertTrue(b.overlapsWith(c), b + " doesn't overlap with " + c);
@@ -114,9 +114,9 @@ public final class FeldTest extends AbstractFeldTest {
      */
     @Test
     public void testIsValid() {
-        Feld b = new Feld(Bezeichner.of("b"), 2, 256, Align.LEFT);
+        Feld b = new Feld(Bezeichner.of("b"), 2, ByteAdresse.of(256), Align.LEFT);
         assertFalse(b.isValid(), b + " geht ueber Satz-Grenze hinweg");
-        Feld c = new Feld("c", 1, 'c');
+        Feld c = new Feld(Bezeichner.of("c"), ByteAdresse.of(1), "c", Align.LEFT);
         assertTrue(c.isValid(), c + " should be valid");
     }
 
@@ -125,7 +125,7 @@ public final class FeldTest extends AbstractFeldTest {
      */
     @Test
     public void testValidate() {
-        Feld a = new Feld(Bezeichner.of("a"), 10, 250, Align.UNKNOWN);
+        Feld a = new Feld(Bezeichner.of("a"), 10, ByteAdresse.of(250), Align.UNKNOWN);
         List<ConstraintViolation> violations = a.validate();
         for (ConstraintViolation violation : violations) {
             LOG.info("ConstraintViolation: " + violation);
@@ -149,8 +149,8 @@ public final class FeldTest extends AbstractFeldTest {
      */
     @Test
     public void testEquals() {
-        Feld a = new Feld(Bezeichner.of("x"), 2, 1, Align.LEFT);
-        Feld b = new Feld(Bezeichner.of("x"), 2, 1, Align.LEFT);
+        Feld a = new Feld(Bezeichner.of("x"), 2, ByteAdresse.of(1), Align.LEFT);
+        Feld b = new Feld(Bezeichner.of("x"), 2, ByteAdresse.of(1), Align.LEFT);
         assertEquals(a, b);
         assertEquals(a.hashCode(), b.hashCode());
         b.setInhalt('b');
@@ -175,7 +175,7 @@ public final class FeldTest extends AbstractFeldTest {
      */
     @Test
     public void testGetBezeichnerConstructed() {
-        Feld x = new Feld(Bezeichner.of("Version Satzart 0100"), 99, 3, Align.LEFT);
+        Feld x = new Feld(Bezeichner.of("Version Satzart 0100"), 99, ByteAdresse.of(3), Align.LEFT);
         assertEquals(Bezeichner.of("VERSION_SATZART_0100"), x.getBezeichner());
     }
 
@@ -185,7 +185,7 @@ public final class FeldTest extends AbstractFeldTest {
      */
     @Test
     public void testEncoding() {
-        Feld feld = new AlphaNumFeld(Bezeichner.of("Gruesse"), 5, 1);
+        Feld feld = new AlphaNumFeld(Bezeichner.of("Gruesse"), 5, ByteAdresse.of(1));
         feld.setInhalt("Gr\u00fc\u00dfe");
         assertEquals("Gr\u00fc\u00dfe", feld.getInhalt());
     }
@@ -202,28 +202,28 @@ public final class FeldTest extends AbstractFeldTest {
     @Test
     public void testOverflow() {
         assertThrows(IllegalArgumentException.class, () -> {
-            Feld feld = new Feld(Bezeichner.NAME1, 5, 1, Align.LEFT);
+            Feld feld = new Feld(Bezeichner.NAME1, 5, ByteAdresse.of(1), Align.LEFT);
             feld.setInhalt("hello world");
         });
     }
 
     @Test
     public void testTruncateLeft() {
-        Feld feld = new Feld(Bezeichner.NAME1, 5, 1, Align.LEFT).mitConfig(Config.EXPERIMENTAL);
+        Feld feld = new Feld(Bezeichner.NAME1, 5, ByteAdresse.of(1), Align.LEFT).mitConfig(Config.EXPERIMENTAL);
         feld.setInhalt("hello world");
         assertEquals("hello", feld.getInhalt());
     }
 
     @Test
     public void testTruncateRight() {
-        Feld feld = new Feld(Bezeichner.NAME1, 6, 1, Align.RIGHT).mitConfig(Config.EXPERIMENTAL);
+        Feld feld = new Feld(Bezeichner.NAME1, 6, ByteAdresse.of(1), Align.RIGHT).mitConfig(Config.EXPERIMENTAL);
         feld.setInhalt("hello world");
         assertEquals("hello ", feld.getInhalt());
     }
 
     @Test
     public void testNoTruncate() {
-        Feld feld = new Feld(Bezeichner.NAME1, 5, 1, Align.RIGHT).mitConfig(Config.EXPERIMENTAL);
+        Feld feld = new Feld(Bezeichner.NAME1, 5, ByteAdresse.of(1), Align.RIGHT).mitConfig(Config.EXPERIMENTAL);
         feld.setInhalt("hi");
         assertEquals("hi", feld.getInhalt().trim());
     }
@@ -254,10 +254,10 @@ public final class FeldTest extends AbstractFeldTest {
 
     @Test
     public void testBigDecimal() {
-        Feld provision = new NumFeld(Bezeichner.of("GesprovisionsBetrag"), 14, 55).mitNachkommastellen(2);
+        Feld provision = new NumFeld(Bezeichner.of("GesprovisionsBetrag"), 14, ByteAdresse.of(55)).mitNachkommastellen(2);
         provision.setInhalt(new BigDecimal("12345678.90"));
         assertEquals("00001234567890", provision.getInhalt());
-        Feld pi = new Feld(Bezeichner.of("pi"), 4, 1, Align.LEFT);
+        Feld pi = new Feld(Bezeichner.of("pi"), 4, ByteAdresse.of(1), Align.LEFT);
         pi.setInhalt(new BigDecimal("3.14"));
         assertEquals("3.14", pi.getInhalt());
     }
@@ -265,7 +265,7 @@ public final class FeldTest extends AbstractFeldTest {
     @Test
     public void testSetFeldNull() {
         assertThrows(IllegalArgumentException.class, () -> {
-            Feld feld1 = new Feld(Bezeichner.of("test"), 5, 4, Align.LEFT).mitConfig(Config.EMPTY);
+            Feld feld1 = new Feld(Bezeichner.of("test"), 5, ByteAdresse.of(4), Align.LEFT).mitConfig(Config.EMPTY);
             String leer = null;
             feld1.setInhalt(leer);
         });
@@ -273,13 +273,13 @@ public final class FeldTest extends AbstractFeldTest {
 
     @Test
     public void testSerializable() throws NotSerializableException {
-        Feld feld = new Feld(Bezeichner.of("test"), 10, 1, Align.LEFT);
+        Feld feld = new Feld(Bezeichner.of("test"), 10, ByteAdresse.of(1), Align.LEFT);
         SerializableTester.assertSerialization(feld);
     }
 
     @Test
     public void testAusrichtung() {
-        Feld f = new Feld(Bezeichner.NAME1, 8, 1, Align.LEFT);
+        Feld f = new Feld(Bezeichner.NAME1, 8, ByteAdresse.of(1), Align.LEFT);
         f.setInhalt("Hello");
         assertEquals("Hello   ", f.getInhalt());
         f.setAusrichtung(Align.RIGHT);

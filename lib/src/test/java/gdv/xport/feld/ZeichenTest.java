@@ -35,12 +35,12 @@ public final class ZeichenTest extends AbstractFeldTest {
      */
     @Override
     protected Feld getTestFeld() {
-        return new Zeichen(Bezeichner.ANREDESCHLUESSEL, 43);
+        return new Zeichen(Bezeichner.ANREDESCHLUESSEL, ByteAdresse.of(43));
     }
 
     @Test
     public void testZeichen() {
-        Zeichen zeichen = new Zeichen(Bezeichner.of("NN"),42, 'c');
+        Zeichen zeichen = new Zeichen(Bezeichner.of("NN"), ByteAdresse.of(42), 'c');
         assertEquals(42, zeichen.getByteAdresse());
         assertEquals(42, zeichen.getEndAdresse());
     }

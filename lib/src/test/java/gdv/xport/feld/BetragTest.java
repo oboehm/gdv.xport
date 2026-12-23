@@ -27,7 +27,7 @@ package gdv.xport.feld;
  */
 public final class BetragTest extends AbstractNumFeldTest {
 
-    private final Betrag betrag = new Betrag(Bezeichner.of("test"), 5, 1);
+    private final Betrag betrag = new Betrag(Bezeichner.of("test"), 5, ByteAdresse.of(1));
 
     /*
      * (non-Javadoc)

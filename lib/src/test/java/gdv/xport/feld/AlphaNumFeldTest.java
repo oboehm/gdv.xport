@@ -43,16 +43,12 @@ public final class AlphaNumFeldTest extends AbstractFeldTest {
      */
     @Override
     protected Feld getTestFeld() {
-        return new AlphaNumFeld(Bezeichner.NAME1, 30, 44);
+        return new AlphaNumFeld(Bezeichner.NAME1, 30, ByteAdresse.of(44));
     }
 
-    /**
-     * Test-Methode fuer
-     * {@link AlphaNumFeld#AlphaNumFeld(Bezeichner, int, int, Align)}.
-     */
     @Test
     public void testAlphaNumFeldBezeichner() {
-        AlphaNumFeld a = new AlphaNumFeld(Bezeichner.VS_NR, 2, 4, Align.LEFT);
+        AlphaNumFeld a = new AlphaNumFeld(Bezeichner.VS_NR, 2, ByteAdresse.of(4), Align.LEFT);
         assertEquals(Bezeichner.VS_NR, a.getBezeichner());
     }
 
@@ -61,7 +57,7 @@ public final class AlphaNumFeldTest extends AbstractFeldTest {
      */
     @Test
     public void testValidateIBAN() {
-        AlphaNumFeld iban = new AlphaNumFeld(Bezeichner.IBAN1, 34, 209);
+        AlphaNumFeld iban = new AlphaNumFeld(Bezeichner.IBAN1, 34, ByteAdresse.of(209));
         assertTrue(iban.isValid(), "empty IBAN should be valid: " + iban);
         iban.setInhalt("DE99300606010006605605");
         assertNotValid(iban);
@@ -72,7 +68,7 @@ public final class AlphaNumFeldTest extends AbstractFeldTest {
      */
     @Test
     public void testValidateBIC() {
-        AlphaNumFeld bic = new AlphaNumFeld(Bezeichner.BIC2, 11, 198);
+        AlphaNumFeld bic = new AlphaNumFeld(Bezeichner.BIC2, 11, ByteAdresse.of(198));
         bic.setInhalt("GENODEF1J");
         assertNotValid(bic);
     }
@@ -86,7 +82,7 @@ public final class AlphaNumFeldTest extends AbstractFeldTest {
 
     @Test
     public void testValidateAlignStrict() {
-        AlphaNumFeld name = new AlphaNumFeld(Bezeichner.NAME1, 8, 1, Align.LEFT)
+        AlphaNumFeld name = new AlphaNumFeld(Bezeichner.NAME1, 8, ByteAdresse.of(1), Align.LEFT)
                 .mitConfig(Config.EMPTY.withProperty("gdv.feld.validate", "strict"));
         name.setInhalt("Hugo");
         assertEquals("Hugo    ", name.getInhalt());
@@ -96,7 +92,7 @@ public final class AlphaNumFeldTest extends AbstractFeldTest {
 
     @Test
     public void testAlignment() {
-        AlphaNumFeld feld = new AlphaNumFeld(Bezeichner.VP_PERSONENNUMMER_VERSICHERER, 16, 43, Align.RIGHT);
+        AlphaNumFeld feld = new AlphaNumFeld(Bezeichner.VP_PERSONENNUMMER_VERSICHERER, 16, ByteAdresse.of(43), Align.RIGHT);
         checkRightAlignment(feld, "      12345678  ", "12345678  ");
         checkRightAlignment(feld.mitConfig(Config.STRICT), "        12345678", "12345678  ");
     }

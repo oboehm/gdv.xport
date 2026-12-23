@@ -24,7 +24,7 @@ public class FeldUeberlaufTest {
   public void testAlphaNumFeldRechtsbuendig()
   {
     AlphaNumFeld alphaNumFeldRechts =
-        new AlphaNumFeld(Bezeichner.of("alphaNumRechtsTestFeld"), 8, 1, Align.RIGHT).mitConfig(TRUNCATE);
+        new AlphaNumFeld(Bezeichner.of("alphaNumRechtsTestFeld"), 8, ByteAdresse.of(1), Align.RIGHT).mitConfig(TRUNCATE);
 
     alphaNumFeldRechts.setInhalt("hello world helle lello");
     assertEquals("hello wo", alphaNumFeldRechts.getInhalt());
@@ -48,7 +48,7 @@ public class FeldUeberlaufTest {
   @Test
   public void testAlphaNumFeldRechtsbuendigStrict() {
     AlphaNumFeld alphaNumFeldRechtsStrict =
-            new AlphaNumFeld(Bezeichner.of("alphaNumRechtsTestFeld"), 8, 1, Align.RIGHT).mitConfig(STRICT);
+            new AlphaNumFeld(Bezeichner.of("alphaNumRechtsTestFeld"), 8, ByteAdresse.of(1), Align.RIGHT).mitConfig(STRICT);
 
     alphaNumFeldRechtsStrict.setInhalt("hello world helle lello");
     assertEquals("hello wo", alphaNumFeldRechtsStrict.getInhalt());
@@ -78,7 +78,7 @@ public class FeldUeberlaufTest {
   public void testAlphaNumFeldLinksbuendig()
   {
     AlphaNumFeld alphaNumFeldLinks =
-        new AlphaNumFeld(Bezeichner.of("alphaNumLinksTestFeld"), 9, 10, Align.LEFT).mitConfig(TRUNCATE);
+        new AlphaNumFeld(Bezeichner.of("alphaNumLinksTestFeld"), 9, ByteAdresse.of(10), Align.LEFT).mitConfig(TRUNCATE);
 
     alphaNumFeldLinks.setInhalt("hello world helle lello");
     assertEquals("hello wor", alphaNumFeldLinks.getInhalt());
@@ -102,7 +102,7 @@ public class FeldUeberlaufTest {
   @Test
   public void testAlphaNumFeldLinksbuendigStrict() {
     AlphaNumFeld alphaNumFeldLinksStrict =
-            new AlphaNumFeld(Bezeichner.of("alphaNumLinksTestFeld"), 9, 10, Align.LEFT).mitConfig(STRICT);
+            new AlphaNumFeld(Bezeichner.of("alphaNumLinksTestFeld"), 9, ByteAdresse.of(10), Align.LEFT).mitConfig(STRICT);
 
     alphaNumFeldLinksStrict.setInhalt("hello world helle lello");
     assertEquals("hello wor", alphaNumFeldLinksStrict.getInhalt());
@@ -129,7 +129,7 @@ public class FeldUeberlaufTest {
   @Test
   public void testNumFeld()
   {
-    NumFeld numFeldOhneNachkomma = new NumFeld(Bezeichner.of("numOhneNachkommaTestFeld"), 5, 1).mitConfig(TRUNCATE);
+    NumFeld numFeldOhneNachkomma = new NumFeld(Bezeichner.of("numOhneNachkommaTestFeld"), 5, ByteAdresse.of(1)).mitConfig(TRUNCATE);
 
     numFeldOhneNachkomma.setInhalt(100000);
     assertEquals("99999", numFeldOhneNachkomma.getInhalt());
@@ -156,7 +156,7 @@ public class FeldUeberlaufTest {
   @Test
   public void testBetrag()
   {
-    Betrag betrag = new Betrag(Bezeichner.of("betragTest"), 10, 20).mitConfig(TRUNCATE);
+    Betrag betrag = new Betrag(Bezeichner.of("betragTest"), 10, ByteAdresse.of(20)).mitConfig(TRUNCATE);
 
     betrag.setInhalt("123");
     assertEquals("0000000123", betrag.getInhalt());
@@ -176,7 +176,7 @@ public class FeldUeberlaufTest {
     assertTrue(exception22.getMessage()
         .contains("-123"));
 
-    Betrag betragStrict = new Betrag(Bezeichner.of("betragTest"), 10, 20).mitConfig(STRICT);
+    Betrag betragStrict = new Betrag(Bezeichner.of("betragTest"), 10, ByteAdresse.of(20)).mitConfig(STRICT);
     betragStrict.setInhalt("123");
     assertEquals("0000000123", betragStrict.getInhalt());
 
@@ -200,7 +200,7 @@ public class FeldUeberlaufTest {
   @Test
   public void testBetragMitVorzeichen()
   {
-    BetragMitVorzeichen betragMVz = new BetragMitVorzeichen(Bezeichner.of("betragTEstVZ"), 10, 2).mitConfig(STRICT);
+    BetragMitVorzeichen betragMVz = new BetragMitVorzeichen(Bezeichner.of("betragTEstVZ"), 10, ByteAdresse.of(2)).mitConfig(STRICT);
 
     betragMVz.setInhalt("123");
     assertEquals("000000123+", betragMVz.getInhalt());

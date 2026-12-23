@@ -50,13 +50,13 @@ public class DatentypTest {
 
     @Test
     public void testAsStringNumFeld() {
-        NumFeld n = new NumFeld(Bezeichner.of("test"), 2, 1);
+        NumFeld n = new NumFeld(Bezeichner.of("test"), 2, ByteAdresse.of(1));
         assertEquals("Numerisch", Datentyp.asString(n));
     }
 
     @Test
     public void testBetrag() {
-        Betrag b = new Betrag(Bezeichner.of("Test-Betrag"), 4, 1);
+        Betrag b = new Betrag(Bezeichner.of("Test-Betrag"), 4, ByteAdresse.of(1));
         assertEquals("Betrag", Datentyp.asString(b));
     }
 
