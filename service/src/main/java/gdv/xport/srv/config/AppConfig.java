@@ -24,14 +24,12 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.ByteArrayHttpMessageConverter;
-import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.http.converter.HttpMessageConverters;
 import org.springframework.http.converter.StringHttpMessageConverter;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.ContentNegotiationConfigurer;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-
-import java.util.List;
 
 /**
  * Ueber AppConfig werden einige Konfigurationseinstellungen vorgenommen.
@@ -64,25 +62,26 @@ public class AppConfig implements WebMvcConfigurer {
      * HttpMessageConverter, der die Konvertierung eines Datenpakets in
      * verschiedene Formate wie Text, CSV oder XML unterstuetzt.
      *
-     * @param converters Liste mit registrierten Converter
+     * @param builder Builder fuer die registrierten Converter
      */
     @Override
-    public void configureMessageConverters(List<HttpMessageConverter<?>> converters) {
+    public void configureMessageConverters(HttpMessageConverters.ServerBuilder builder) {
         // see https://github.com/springdoc/springdoc-openapi/issues/2143
-        converters.add(new StringHttpMessageConverter());
-        converters.add(new ByteArrayHttpMessageConverter());
-        converters.add(new MappingJackson2HttpMessageConverter());
-        converters.add(new DatenpaketHttpMessageConverter(MediaType.TEXT_HTML));
-        converters.add(new DatenpaketHttpMessageConverter(MediaType.TEXT_XML, MediaType.APPLICATION_XML));
-        converters.add(new DatenpaketHttpMessageConverter(MediaType.TEXT_PLAIN));
-        converters.add(new DatenpaketHttpMessageConverter(MediaType.APPLICATION_JSON));
-        converters.add(new DatenpaketHttpMessageConverter(MEDIA_TYPE_TEXT_CSV));
-        converters.add(new ErrorDetailHttpMessageConverter(MediaType.TEXT_HTML));
-        converters.add(new ErrorDetailHttpMessageConverter(MediaType.TEXT_XML, MediaType.APPLICATION_XML));
-        converters.add(new ErrorDetailHttpMessageConverter(MediaType.TEXT_PLAIN));
-        //converters.add(new ErrorDetailHttpMessageConverter(MediaType.APPLICATION_JSON, MediaType.APPLICATION_JSON_UTF8));
-        converters.add(new ErrorDetailHttpMessageConverter(MEDIA_TYPE_TEXT_CSV));
-        LOG.info("Message converters {} are configured.", converters);
+        builder.disableDefaults();
+        builder.addCustomConverter(new StringHttpMessageConverter());
+        builder.addCustomConverter(new ByteArrayHttpMessageConverter());
+        builder.addCustomConverter(new JacksonJsonHttpMessageConverter());
+        builder.addCustomConverter(new DatenpaketHttpMessageConverter(MediaType.TEXT_HTML));
+        builder.addCustomConverter(new DatenpaketHttpMessageConverter(MediaType.TEXT_XML, MediaType.APPLICATION_XML));
+        builder.addCustomConverter(new DatenpaketHttpMessageConverter(MediaType.TEXT_PLAIN));
+        builder.addCustomConverter(new DatenpaketHttpMessageConverter(MediaType.APPLICATION_JSON));
+        builder.addCustomConverter(new DatenpaketHttpMessageConverter(MEDIA_TYPE_TEXT_CSV));
+        builder.addCustomConverter(new ErrorDetailHttpMessageConverter(MediaType.TEXT_HTML));
+        builder.addCustomConverter(new ErrorDetailHttpMessageConverter(MediaType.TEXT_XML, MediaType.APPLICATION_XML));
+        builder.addCustomConverter(new ErrorDetailHttpMessageConverter(MediaType.TEXT_PLAIN));
+        //builder.addCustomConverter(new ErrorDetailHttpMessageConverter(MediaType.APPLICATION_JSON, MediaType.APPLICATION_JSON_UTF8));
+        builder.addCustomConverter(new ErrorDetailHttpMessageConverter(MEDIA_TYPE_TEXT_CSV));
+        builder.configureMessageConvertersList(converters -> LOG.info("Message converters {} are configured.", converters));
     }
 
     /**

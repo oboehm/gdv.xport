@@ -861,7 +861,7 @@ public class Datenpaket implements ImportListener {
         BetragMitVorzeichen betrag = datensatz.getFeld(Bezeichner.GESAMTBEITRAG_BRUTTO_IN_WAEHRUNGSEINHEITEN,
                 BetragMitVorzeichen.class);
         nachsatz.addGesamtBeitragBrutto(betrag.toBigDecimal());
-        betrag = datensatz.getFeld(Bezeichner.GESAMTPROVISIONSBETRAG_IN_WAEHRUNGSEINHEITEN, BetragMitVorzeichen.class);
+        betrag = datensatz.getFeld(Bezeichner.GESAMT_PROVISIONSBETRAG_IN_WAEHRUNGSEINHEITEN, BetragMitVorzeichen.class);
         nachsatz.addGesamtProvisionsBetrag(betrag.toBigDecimal());
     }
 

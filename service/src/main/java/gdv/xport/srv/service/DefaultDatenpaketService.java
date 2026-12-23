@@ -22,6 +22,10 @@ import gdv.xport.Datenpaket;
 import gdv.xport.srv.web.ErrorModel;
 import gdv.xport.util.*;
 import net.sf.oval.ConstraintViolation;
+import net.sf.oval.context.IterableElementContext;
+import net.sf.oval.context.MapKeyContext;
+import net.sf.oval.context.MapValueContext;
+import net.sf.oval.context.OValContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.context.annotation.Description;
@@ -160,14 +164,26 @@ public final class DefaultDatenpaketService implements DatenpaketService {
         List<Model> models = new ArrayList<>();
         for (ConstraintViolation cv : violations) {
             Model m = new ExtendedModelMap();
-            m.addAttribute("context", cv.getContext().getCompileTimeType());
+            m.addAttribute("context", getContext(cv).getCompileTimeType());
             m.addAttribute("invalidValue", cv.getInvalidValue());
             m.addAttribute("message", cv.getMessage());
             m.addAttribute("validatedObject", cv.getValidatedObject().toString());
-            m.addAttribute("causes", cv.getCauses());
+            m.addAttribute("causes", cv.getContextPath());
             models.add(m);
         }
         return models;
+    }
+
+    private static OValContext getContext(ConstraintViolation cv) {
+        List<OValContext> contextPath = cv.getContextPath();
+        for (int i = contextPath.size() - 1; i >= 0; i--) {
+            OValContext context = contextPath.get(i);
+            if (!(context instanceof IterableElementContext || context instanceof MapKeyContext
+                    || context instanceof MapValueContext)) {
+                return context;
+            }
+        }
+        return null;
     }
 
 }
