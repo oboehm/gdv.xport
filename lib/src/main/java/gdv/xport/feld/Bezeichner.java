@@ -238,9 +238,6 @@ public final class Bezeichner implements Serializable {
   /** @deprecated bitte BEGINNDAT_DER_NAECHSTEN_JAHRESRENTE verwenden (TODO: wird mit v8 entfernt). */
   @Deprecated
   public static final Bezeichner BEGINNDAT_NAECHSTEN_JAHRESRENTESUMME = BEGINNDAT_DER_NAECHSTEN_JAHRESRENTE;
-  /** @deprecated bitte BEGINNDAT_DER_NAECHSTEN_UNFALLSUMME verwenden (TODO: wird mit v8 entfernt). */
-    @Deprecated
-    public static final Bezeichner BEGINNDAT_NAECHSTEN_UNFALLSUMME = BEGINNDAT_DER_NAECHSTEN_UNFALLSUMME;
     public static final Bezeichner BEIHILFESTATUS = new Bezeichner("Beihilfestatus");
     public static final Bezeichner BEIHILFETRAEGER = new Bezeichner("Beihilfetraeger");
     public static final Bezeichner BEITRAGSANGLEICHUNGSKLAUSEL = new Bezeichner("Beitragsangleichungsklausel");
@@ -1060,24 +1057,6 @@ public final class Bezeichner implements Serializable {
     @Deprecated
     public static final Bezeichner SATZ_NR_9 = new Bezeichner("Satznummer9", "SatzNr9");
     public static final Bezeichner SATZNUMMER = new Bezeichner("Satznummer", "SatzNr", "SatzNr2");
-    /** @deprecated bitte SATZNUMMER verwenden (TODO: wird mit v8 entfernt). */
-    @Deprecated
-    public static final Bezeichner SATZNUMMER1 = SATZNUMMER;
-    /** @deprecated bitte SATZNUMMER verwenden (TODO: wird mit v8 entfernt). */
-    @Deprecated
-    public static final Bezeichner SATZNUMMER2 = SATZNUMMER;
-    /** @deprecated bitte SATZNUMMER verwenden (TODO: wird mit v8 entfernt). */
-    @Deprecated
-    public static final Bezeichner SATZNUMMER3 = SATZNUMMER;
-    /** @deprecated bitte SATZNUMMER verwenden (TODO: wird mit v8 entfernt). */
-    @Deprecated
-    public static final Bezeichner SATZNUMMER4 = SATZNUMMER;
-    /** @deprecated bitte SATZNUMMER (TODO: wird mit v8 entfernt). */
-    @Deprecated
-    public static final Bezeichner SATZNUMMER5 = SATZNUMMER;
-    /** @deprecated bitte SATZNUMMER verwenden (TODO: wird mit v8 entfernt). */
-    @Deprecated
-    public static final Bezeichner SATZNUMMER9 = SATZNUMMER;
     public static final Bezeichner SATZNUMMER38 = new Bezeichner("Satznummer38", "SatzNr");
     public static final Bezeichner SATZNUMMERNWIEDERHOLUNG = new Bezeichner("Satznummernwiederholung", "SatzNrnwiederholung", "SatzNrnwiederholung1", "SatzNrnwiederholung2", "SatzNrnwiederholung3");
     public static final Bezeichner SATZNUMMERNWIEDERHOLUNG1 = new Bezeichner("Satznummernwiederholung1", "SatzNrnwiederholung1");
@@ -1107,12 +1086,6 @@ public final class Bezeichner implements Serializable {
     public static final Bezeichner SELBSTBETEILIGUNG_IN_WAEHRUNGSEINHEITEN = new Bezeichner("Selbstbeteiligung in W\u00e4hrungseinheiten");
     public static final Bezeichner SELBSTBETEILIGUNG_IN_WE_MAX = new Bezeichner("Selbstbeteiligung in WE (max.)");
     public static final Bezeichner SELBSTBETEILIGUNG_IN_WE_MIND = new Bezeichner("Selbstbeteiligung in WE (mind.)");
-    /** @deprecated bitte {@link #SELBSTBETEILIGUNG_IN_WE_MAX} verwenden (TODO: wird mit v8 entfernt). */
-    @Deprecated
-    public static final Bezeichner SELBSTBETEILIGUNG_IN_WAEHRUNGSEINHEITEN_MAX = SELBSTBETEILIGUNG_IN_WE_MAX;
-    /** @deprecated bitte {@link #SELBSTBETEILIGUNG_IN_WE_MIND} verwenden (TODO: wird mit v8 entfernt). */
-    @Deprecated
-    public static final Bezeichner SELBSTBETEILIGUNG_IN_WAEHRUNGSEINHEITEN_MIND = SELBSTBETEILIGUNG_IN_WE_MIND;
     public static final Bezeichner SEPA_GLAEUBIGERIDENTIFIKATIONSNUMMER = new Bezeichner("SEPA-Glaeubigeridentifikationsnummer");
     public static final Bezeichner SEPA_MANDAT_AUSSTELLUNGSDATUM = new Bezeichner("SEPA-Mandat Ausstellungsdatum");
     public static final Bezeichner SEPA_MANDAT_BASIS_FIRMENLASTSCHRIFT = new Bezeichner("SEPA-Mandat Basis-/Firmenlastschrift");
@@ -1238,9 +1211,6 @@ public final class Bezeichner implements Serializable {
     public static final Bezeichner UNTERSTUETZUNGSKASSE_NAME = new Bezeichner("Unterstuetzungskasse Name");
     public static final Bezeichner UNTERSTUETZUNGSKASSE_SCHLUESSEL = new Bezeichner("Unterstuetzungskasse Schl\u00fcssel");
     public static final Bezeichner UNTERVERSICHERUNGSVERZICHT = new Bezeichner("Unterversicherungsverzicht");
-    /** @deprecated bitte #UNTERVERSICHERUNGSVERZICHT verwenden (TODO: wird mit v8 entfernt). */
-    @Deprecated
-    public static final Bezeichner UNTERVERS_VERZICHT = UNTERVERSICHERUNGSVERZICHT;
     public static final Bezeichner UNVERFALLBARKEIT = new Bezeichner("Unverfallbarkeit");
     public static final Bezeichner UNWIDERRUFLICHES_BEZUGSRECHT_IM_ERLEBENSFALL = new Bezeichner("Unwiderrufliches Bezugsrecht im Erlebensfall");
     public static final Bezeichner UNWIDERRUFLICHES_BEZUGSRECHT_IM_LEISTUNGSFALL = new Bezeichner("Unwiderrufliches Bezugsrecht im Leistungsfall");
@@ -1637,18 +1607,6 @@ public final class Bezeichner implements Serializable {
     public static final Bezeichner WAEHRUNGSSCHLUESSEL2 = new Bezeichner("Waehrungsschl\u00fcssel 2");
     public static final Bezeichner WAEHRUNGSSCHLUESSEL3 = new Bezeichner("Waehrungsschl\u00fcssel 3");
     public static final Bezeichner WAEHRUNGSSCHLUESSEL4 = new Bezeichner("Waehrungsschl\u00fcssel 4");
-    /** @deprecated bitte Konstanten ohne '_' benutzen (TODO: wird mit v8 entfernt). */
-    @Deprecated
-    public static final Bezeichner WAEHRUNGSSCHLUESSEL_1 = WAEHRUNGSSCHLUESSEL1;
-    /** @deprecated bitte Konstanten ohne '_' benutzen (TODO: wird mit v8 entfernt). */
-    @Deprecated
-    public static final Bezeichner WAEHRUNGSSCHLUESSEL_2 = WAEHRUNGSSCHLUESSEL2;
-    /** @deprecated bitte Konstanten ohne '_' benutzen (TODO: wird mit v8 entfernt). */
-    @Deprecated
-    public static final Bezeichner WAEHRUNGSSCHLUESSEL_3 = WAEHRUNGSSCHLUESSEL3;
-    /** @deprecated bitte Konstanten ohne '_' benutzen (TODO: wird mit v8 entfernt). */
-    @Deprecated
-    public static final Bezeichner WAEHRUNGSSCHLUESSEL_4 = WAEHRUNGSSCHLUESSEL4;
     public static final Bezeichner WAGNIS = new Bezeichner("Wagnis");
     /** @deprecated bitte {@link #WAGNIS} benutzen (TODO: wird mit v8 entfernt). */
     @Deprecated
