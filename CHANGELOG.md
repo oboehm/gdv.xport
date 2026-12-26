@@ -11,8 +11,6 @@ Aus Gründen der Übersichtlichkeit sind bei älteren Versionen die einzelnen Pa
 
 ## [Planned]
 
-- Deprecated Aufrufe entfernen
-
 
 ## [Unreleased]
 
@@ -25,9 +23,18 @@ Aus Gründen der Übersichtlichkeit sind bei älteren Versionen die einzelnen Pa
 - Actuator auf `health` beschränkt, OpenAPI/Swagger standardmäßig deaktiviert
 - Logging von Rohdaten bereinigt, Log-Injection verhindert und JDBC-Appender deaktiviert
 
+### Changed
+
+- Deprecated Aufrufe in Produktiv- und Testcode ersetzt
+- `@Deprecated`-Annotationen in `Bezeichner` vervollständigt
+
 ### Fixed
 
 - Formatter-State pro Request isoliert (keine Datenvermischung bei parallelen Requests)
+
+### Removed
+
+- Seit 2018 deprecated `Bezeichner`-Aliase entfernt
 
 
 ## [7.3.1] - 2026-07-07
